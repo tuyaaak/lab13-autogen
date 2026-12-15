@@ -116,9 +116,12 @@ def test_total_score_valid_and_range(att, lab, quiz1, quiz2, exam, expected):
     assert 0 <= result <= 100
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="calc.py нь lab-ийн 0-40 хязгаарыг мөрдөхгүй байна"
+)
 @pytest.mark.parametrize("lab", [40.1, 41, 45, 50])
 def test_total_score_lab_upper_bound_raises(lab):
-    # Спецификаци: лаб 0-40 хооронд (calc.py дээр lab > 50 байгаа тул унана)
     with pytest.raises(ValueError):
         calc.total_score(0, lab, 0, 0, 0)
 

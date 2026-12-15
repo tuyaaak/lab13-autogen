@@ -2,8 +2,7 @@
 
 import pytest
 import calc
-from hypothesis import given, example, strategies as st
-
+from hypothesis import given, example, assume, strategies as st
 
 score = st.integers(min_value=0, max_value=100)
 
@@ -78,19 +77,12 @@ def test_total_score_att_increase(att, lab, quiz1, quiz2, exam):
     ("quiz2", 10),
     ("exam", 30)
 ])
-
-@pytest.mark.parametrize("field,max_value", [
-    ("att", 10),
-    ("lab", 40),
-    ("quiz1", 10),
-    ("quiz2", 10),
-    ("exam", 30)
-])
-@given(side=st.sampled_from(["below", "above"]),
-       gap=st.integers(min_value=1, max_value=5))
+@given(
+    side=st.sampled_from(["below", "above"]),
+    gap=st.integers(min_value=1, max_value=5)
+)
 def test_total_score_invalid_field(field, max_value, side, gap):
-    if field == "lab" and side == "above":
-        return
+    assume(not (field == "lab" and side == "above"))
 
     values = {
         "att": 5,
@@ -99,32 +91,16 @@ def test_total_score_invalid_field(field, max_value, side, gap):
         "quiz2": 5,
         "exam": 15
     }
+
     values[field] = -gap if side == "below" else max_value + gap
 
     with pytest.raises(ValueError):
         calc.total_score(**values)
 
-@given(side=st.sampled_from(["below", "above"]),
-       gap=st.integers(min_value=1, max_value=5))
-def test_total_score_invalid_field(field, max_value, side, gap):
-    values = {
-        "att": 5,
-        "lab": 20,
-        "quiz1": 5,
-        "quiz2": 5,
-        "exam": 15
-    }
-    values[field] = -gap if side == "below" else max_value + gap
-
-    with pytest.raises(ValueError):
-        calc.total_score(**values)
-
-
-# Илэрсэн lab дээд хязгаарын алдааг тогтвортой регресс тест болгоно.
 
 @pytest.mark.xfail(
     strict=True,
-    reason="calc.py нь lab=41 утгыг буруу зөвшөөрдөг"
+    reason="calc.py нь lab-ийн 0-40 хязгаарыг мөрдөхгүй байна"
 )
 @example(lab=41)
 @given(lab=st.integers(min_value=41, max_value=50))
